@@ -1,0 +1,18 @@
+# Tested together on Python 3.14.1 (Windows). Python 3.12+ is required (numpy, scipy and scikit-learn need it).
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+SQLAlchemy==2.1.10
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pandas==3.1.2
+numpy==2.5.5
+Faker==40.83.0
+pytest==9.2.0
+httpx==0.29.0
+# Phase 2: detection
+# networkx 3.3+ fails to import on CPython 3.14.1 (dataclass slots bug, fixed in 3.14.2).
+# 3.2.1 works there and on 3.11-3.13. On other Pythons a newer networkx also works.
+networkx==3.2.1
+scikit-learn==1.10.0
+scipy==1.18.1
+psutil==7.2.2

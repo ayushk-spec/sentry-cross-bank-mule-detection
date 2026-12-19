@@ -1,0 +1,59 @@
+# --- Secrets and local configuration -------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
+# --- Python --------------------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Local databases and generated synthetic data ------------------------
+# The backend creates backend/data/fin06.db and generates its own dataset on first start.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/data/
+
+# --- Node and frontend build output --------------------------------------
+node_modules/
+dist/
+build/
+.vite/
+.vercel/
+*.tsbuildinfo
+frontend/.verification/
+
+# --- Logs and temporary files --------------------------------------------
+*.log
+logs/
+npm-debug.log*
+tmp/
+temp/
+*.tmp
+
+# --- Operating system and editor files -----------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/heatmap", "destination": "/index.html" },
+    { "source": "/investigation", "destination": "/index.html" },
+    { "source": "/investigation/:accountId", "destination": "/index.html" },
+    { "source": "/comparison", "destination": "/index.html" },
+    { "source": "/evaluation", "destination": "/index.html" },
+    { "source": "/audit", "destination": "/index.html" }
+  ]
+}
