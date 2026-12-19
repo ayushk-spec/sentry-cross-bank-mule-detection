@@ -27,10 +27,10 @@ _generation_lock = threading.Lock()
 _last_generation: float | None = None  # time.monotonic() of the last finished generation
 
 
-def generation_limits(settings: Settings) -> dict[str, dict[str, float]]:
+def generation_limits(settings: Settings) -> dict[str, dict[str, int | float]]:
     """Allowed range of each numeric generator field, read from the request schema, with
     the public demo's lower maxima applied."""
-    limits: dict[str, dict[str, float]] = {}
+    limits: dict[str, dict[str, int | float]] = {}
     for name, field in SimulationConfig.model_fields.items():
         bounds = {}
         for rule in field.metadata:

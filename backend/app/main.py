@@ -4,7 +4,12 @@ Run from the backend folder:  uvicorn app.main:app --reload
 """
 
 import logging
+import os
+import threading
+import time
 from contextlib import asynccontextmanager
+
+import httpx
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +27,37 @@ from app.services.simulation_service import ensure_active_simulation, generation
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("fin06")
+
+# Pages call these first; building the comparison table is the slow step after a restart.
+_WARM_PATHS = (
+    "/api/comparison/summary",
+    "/api/comparison/highlights",
+    "/api/comparison/banks",
+    "/api/comparison/clusters",
+    "/api/comparison/accounts",
+    "/api/evaluation/comparison",
+)
+
+
+def _warm_caches() -> None:
+    """Public demo only: request the comparison pages' data once after startup, so the first
+    visitor after a free server wakes does not wait for the caches to be built. Read-only."""
+    base = f"http://127.0.0.1:{os.environ.get('PORT', '8000')}"
+    started = time.perf_counter()
+    try:
+        with httpx.Client(base_url=base, timeout=600) as client:
+            for _ in range(120):  # wait until the server accepts requests
+                try:
+                    if client.get("/api/detection/status").json().get("status") == "completed":
+                        break
+                except httpx.HTTPError:
+                    pass
+                time.sleep(1)
+            for path in _WARM_PATHS:
+                client.get(path)
+        logger.info("Warmed comparison caches in %.1fs", time.perf_counter() - started)
+    except Exception:  # noqa: BLE001 - warming is best effort
+        logger.warning("Could not warm comparison caches", exc_info=True)
 
 
 @asynccontextmanager
@@ -51,6 +87,8 @@ async def lifespan(_: FastAPI):
                 logger.info("Opened %d review case(s) for the current detection batch", opened)
         except Exception:  # noqa: BLE001 - review cases must never block startup
             logger.exception("Could not open review cases at startup")
+    if settings.demo_mode:
+        threading.Thread(target=_warm_caches, name="warm-caches", daemon=True).start()
     yield
 
 

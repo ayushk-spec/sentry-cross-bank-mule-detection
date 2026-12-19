@@ -83,4 +83,4 @@ class HealthResponse(BaseModel):
     # Public demo deployment: smaller generator limits (see generation_limits).
     demo_mode: bool = False
     # Allowed range of each generator field: {"account_count": {"min": 20, "max": 50000}, ...}
-    generation_limits: dict[str, dict[str, float]] = {}
+    generation_limits: dict[str, dict[str, int | float]] = {}
