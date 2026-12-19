@@ -173,50 +173,50 @@ The flow follows the team's original six-module design
 A more detailed version is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph M1["1 · Synthetic data generation"]
-        direction TB
-        GEN["Seeded generator"] --> TX[("Synthetic transactions")]
+        direction LR
+        GEN["Seeded generator<br/>banks · customers · merchants · mule rings"] --> TX[("Synthetic transactions")]
         GEN -. labels .-> GT[("Hidden ground truth")]
     end
 
     subgraph M2["2 · Dual-engine detection"]
-        direction TB
+        direction LR
         VIS{{"Data visibility"}} --> SB["Single-bank views"]
         VIS --> SH["Shared pseudonymised view"]
-        SB --> ENG["Behavioural engine + Graph engine"]
+        SB --> ENG["Behavioural engine<br/>+ graph engine"]
         SH --> ENG
-        ENG --> RISK["Combined risk score + reason codes"]
+        ENG --> RISK["Combined risk score<br/>+ reason codes"]
     end
 
     subgraph M3["3 · Cross-bank comparison"]
-        CMP["Score, network and cluster differences"]
+        CMP["Score, network and<br/>cluster differences"]
     end
 
     subgraph M4["4 · Investigation dashboard"]
         direction TB
         HM["Risk heatmap"] --> INV["Account investigation"]
-        INV --> NET["Network · fingerprint · reasons"]
+        INV --> NET["Network · fingerprint<br/>· reason codes"]
+    end
+
+    subgraph M6["6 · Performance evaluation"]
+        EVAL["Precision · recall · F1<br/>confusion matrix · thresholds"]
     end
 
     subgraph M5["5 · Human review"]
-        direction TB
-        DEC{"Analyst decision"} --> DIS["Dismiss"]
+        direction LR
+        DEC{"Analyst<br/>decision"} --> DIS["Dismiss"]
         DEC --> ESC["Escalate"]
         DIS --> AUD[("Audit log")]
         ESC --> AUD
     end
 
-    subgraph M6["6 · Performance evaluation"]
-        EVAL["Precision · recall · F1 · confusion matrix · thresholds"]
-    end
-
     TX --> VIS
     RISK --> CMP
     RISK --> HM
-    NET --> DEC
     RISK --> EVAL
     GT -. evaluation only .-> EVAL
+    NET --> DEC
 
     classDef module fill:#070707,stroke:#EFF9F0,color:#EFF9F0;
     classDef store fill:#EFF9F0,stroke:#070707,color:#070707;
