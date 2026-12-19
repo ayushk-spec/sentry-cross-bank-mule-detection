@@ -8,7 +8,7 @@ data/
 *.pyc
 .pytest_cache/
 tests/
-scripts/
+scripts/benchmark_*.py
 *.db
 *.db-wal
 *.db-shm

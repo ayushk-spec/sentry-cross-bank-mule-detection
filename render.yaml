@@ -1,0 +1,26 @@
+# Render Blueprint for the SENTRY backend (free plan). The frontend is deployed on Vercel.
+# In Render: New > Blueprint > select this repository > Apply. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: sentry-mule-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Random value created by Render and kept in Render only; never stored in Git.
+      - key: FIN06_PSEUDONYM_SECRET
+        generateValue: true
+      - key: FIN06_DEMO_MODE
+        value: "true"
+      # The free plan has 512 MB of memory: keep visitor datasets at the default size.
+      - key: FIN06_DEMO_MAX_ACCOUNTS
+        value: "2000"
+      - key: FIN06_DEMO_MAX_TRANSACTIONS
+        value: "30000"
+      - key: FIN06_CORS_ORIGINS
+        value: '["https://sentry-cross-bank-mule-detection.vercel.app"]'
+      - key: FIN06_CORS_ORIGIN_REGEX
+        value: 'https://sentry-cross-bank-mule-detection(-[a-z0-9-]+)?\.vercel\.app'

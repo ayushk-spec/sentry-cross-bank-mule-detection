@@ -84,8 +84,8 @@ Example responses below are real responses from the default dataset, shortened w
    "mule_percentage": {"min": 0, "max": 50}, "simulation_days": {"min": 30, "max": 730}}}
 ```
 
-`generation_limits` are the ranges `POST /api/simulation/generate` accepts. With `demo_mode: true` (the public
-demo), `account_count` is limited to 5,000 and `transaction_count` to 60,000.
+`generation_limits` are the ranges `POST /api/simulation/generate` accepts. With `demo_mode: true`, `account_count` and
+`transaction_count` have lower maxima: 5,000 and 60,000 by default, 2,000 and 30,000 on the public Render demo.
 
 `POST /api/simulation/generate` (every field optional; defaults shown)
 
