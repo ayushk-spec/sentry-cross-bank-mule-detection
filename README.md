@@ -26,6 +26,12 @@ HACKDAY 2.0 · FinTech for Social Good · Problem statement **FIN06**: Cross-Ban
 > application. No real banking data, credentials or personal information is used. Risk scores are indicators for human
 > review, not proof of wrongdoing. This is a hackathon research prototype, not a production banking system.
 
+**Live demo:** https://sentry-cross-bank-mule-detection.vercel.app · API docs: https://sentry-mule-api.onrender.com/docs
+
+<sub>Hosted on free tiers (Vercel and Render). The backend sleeps after 15 minutes without visitors, so the first visit can
+take about a minute. Demo mode limits new datasets to 2,000 accounts and 30,000 transactions, and data resets when the
+server restarts. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).</sub>
+
 <p align="center">
   <a href="#overview">Overview</a> ·
   <a href="#key-features">Key Features</a> ·
@@ -151,7 +157,8 @@ review decisions.
 
 ### Explore the application in 3 minutes
 
-1. Start the backend and frontend ([Installation](#installation)). The default dataset and detection run are created
+1. Open the [live demo](https://sentry-cross-bank-mule-detection.vercel.app), or start the backend and frontend
+   locally ([Installation](#installation)). The default dataset and detection run are created
    automatically on first start. To try another world, change the seed or scale in **Overview → Synthetic data
    generator** and select **Generate dataset**.
 2. Open **Risk Heatmap**. Each block is one account; red blocks are critical.
@@ -479,8 +486,9 @@ applies it automatically.
 | Data processing | pandas, NumPy, SciPy | Feature extraction and statistics |
 | Machine learning | scikit-learn (Isolation Forest, ROC / PR metrics) | Unsupervised anomaly score; evaluation curves |
 | Graph analytics | NetworkX 3.2 (Louvain, PageRank) | Transaction graph, communities and flow patterns |
-| Testing | pytest, HTTPX; TypeScript compiler, ESLint | Backend tests (223); frontend type checks and linting |
+| Testing | pytest, HTTPX; TypeScript compiler, ESLint | Backend tests (232); frontend type checks and linting |
 | CI | GitHub Actions | Backend tests, frontend type check, lint and build on every push |
+| Deployment | Vercel (frontend), Render free web service with Docker (backend) | Public demo on free tiers, demo mode on |
 
 ## Installation
 

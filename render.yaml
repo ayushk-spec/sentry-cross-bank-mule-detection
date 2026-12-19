@@ -9,6 +9,11 @@ services:
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /api/health
+    # Rebuild only when the backend or this file changes (the frontend is on Vercel).
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
     envVars:
       # Random value created by Render and kept in Render only; never stored in Git.
       - key: FIN06_PSEUDONYM_SECRET
