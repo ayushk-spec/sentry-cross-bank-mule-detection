@@ -50,6 +50,16 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+    # Optional regular expression for more allowed origins, for example Vercel preview URLs:
+    # FIN06_CORS_ORIGIN_REGEX=https://sentry-[a-z0-9-]+\.vercel\.app
+    cors_origin_regex: str | None = None
+    # Public demo deployment. Lowers the largest dataset a visitor can generate and adds a
+    # pause between generations, so one visitor cannot exhaust a small free server.
+    # Detection, scoring and evaluation are unchanged.
+    demo_mode: bool = False
+    demo_max_accounts: int = 5_000
+    demo_max_transactions: int = 60_000
+    demo_generation_cooldown_seconds: int = 30
 
 
 @lru_cache

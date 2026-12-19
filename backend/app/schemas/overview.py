@@ -80,3 +80,7 @@ class HealthResponse(BaseModel):
     simulation_mode: bool
     database: str
     active_simulation_id: str | None
+    # Public demo deployment: smaller generator limits (see generation_limits).
+    demo_mode: bool = False
+    # Allowed range of each generator field: {"account_count": {"min": 20, "max": 50000}, ...}
+    generation_limits: dict[str, dict[str, float]] = {}

@@ -6,6 +6,7 @@ simulation active and untouched.
 """
 
 import logging
+import math
 import threading
 import time
 import uuid
@@ -23,6 +24,56 @@ from app.schemas.simulation import GenerateResponse, SimulationConfig, Simulatio
 
 logger = logging.getLogger("fin06")
 _generation_lock = threading.Lock()
+_last_generation: float | None = None  # time.monotonic() of the last finished generation
+
+
+def generation_limits(settings: Settings) -> dict[str, dict[str, float]]:
+    """Allowed range of each numeric generator field, read from the request schema, with
+    the public demo's lower maxima applied."""
+    limits: dict[str, dict[str, float]] = {}
+    for name, field in SimulationConfig.model_fields.items():
+        bounds = {}
+        for rule in field.metadata:
+            if hasattr(rule, "ge"):
+                bounds["min"] = rule.ge
+            if hasattr(rule, "le"):
+                bounds["max"] = rule.le
+        if bounds:
+            limits[name] = bounds
+    if settings.demo_mode:
+        limits["account_count"]["max"] = min(limits["account_count"]["max"], settings.demo_max_accounts)
+        limits["transaction_count"]["max"] = min(
+            limits["transaction_count"]["max"], settings.demo_max_transactions
+        )
+    return limits
+
+
+def _check_demo_rules(config: SimulationConfig, settings: Settings) -> None:
+    """Public demo only: reject large datasets and generations in quick succession."""
+    if not settings.demo_mode:
+        return
+    if (
+        config.account_count > settings.demo_max_accounts
+        or config.transaction_count > settings.demo_max_transactions
+    ):
+        raise AppError(
+            422,
+            "demo_limit_exceeded",
+            f"The public demo accepts up to {settings.demo_max_accounts:,} accounts and "
+            f"{settings.demo_max_transactions:,} transactions. Run SENTRY locally for larger datasets.",
+            {"max_accounts": settings.demo_max_accounts, "max_transactions": settings.demo_max_transactions},
+        )
+    if _last_generation is not None:
+        wait = settings.demo_generation_cooldown_seconds - (time.monotonic() - _last_generation)
+        if wait > 0:
+            seconds = math.ceil(wait)
+            raise AppError(
+                429,
+                "generation_cooldown",
+                f"The public demo allows one new dataset every "
+                f"{settings.demo_generation_cooldown_seconds} seconds. Try again in {seconds} seconds.",
+                {"retry_after_seconds": seconds},
+            )
 
 
 def get_active_simulation(db: Session) -> Simulation | None:
@@ -121,11 +172,15 @@ def _prune_inactive(db: Session, keep: int) -> None:
 
 
 def create_simulation(
-    db: Session, config: SimulationConfig, settings: Settings
+    db: Session, config: SimulationConfig, settings: Settings, *, by_visitor: bool = True
 ) -> GenerateResponse:
+    """by_visitor=False (startup) skips the demo rules and does not start the demo cooldown."""
+    global _last_generation
     if not _generation_lock.acquire(blocking=False):
         raise AppError(409, "generation_in_progress", "Another simulation is being generated.")
     try:
+        if by_visitor:
+            _check_demo_rules(config, settings)
         started = time.perf_counter()
         try:
             dataset = generate_dataset(
@@ -135,6 +190,8 @@ def create_simulation(
             raise AppError(422, "invalid_configuration", str(exc)) from exc
         simulation = _persist(db, dataset, settings)
         duration = time.perf_counter() - started
+        if by_visitor:
+            _last_generation = time.monotonic()
         _prune_inactive(db, settings.keep_inactive_simulations)
         logger.info("Generated simulation %s in %.2fs", simulation.simulation_id, duration)
         from app.services import comparison_cache
@@ -158,5 +215,5 @@ def ensure_active_simulation(db: Session, settings: Settings) -> Simulation:
         logger.info("Using existing active simulation %s", simulation.simulation_id)
         return simulation
     logger.info("No active simulation found; generating the default dataset")
-    create_simulation(db, SimulationConfig(), settings)
+    create_simulation(db, SimulationConfig(), settings, by_visitor=False)
     return require_active_simulation(db)

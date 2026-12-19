@@ -304,6 +304,8 @@ h2 { font-size: 16px; font-weight: 645; letter-spacing: -0.026em; line-height: 1
 .number-field { display: flex; align-items: center; min-width: 0; border: 1px solid var(--border); border-radius: 7px; }
 .number-field input { width: 100%; min-width: 0; min-height: 35px; border-radius: inherit; padding: 5px 8px; font-family: var(--font-mono); color: var(--text-primary); }
 .number-field > span { padding-right: 8px; color: var(--text-secondary); font-size: 11px; }
+.demo-note { margin: 0; color: var(--text-secondary); font-size: 12.5px; }
+
 .field-range { margin-left: 4px; color: var(--text-secondary); font-family: var(--font-mono); font-size: 10px; font-weight: 400; }
 .pattern-fields { gap: 7px; margin-top: 14px; }
 .pattern-fields legend { padding: 0; margin-bottom: 5px; font-size: 13px; font-weight: 620; }

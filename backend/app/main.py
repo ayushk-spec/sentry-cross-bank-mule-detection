@@ -18,7 +18,7 @@ from app.routes import accounts, audit, comparison, detection, evaluation, overv
 from app.schemas.overview import HealthResponse
 from app.services.detection_service import ensure_detection, recover_stale_batches
 from app.services.review_service import sync_active_simulation
-from app.services.simulation_service import ensure_active_simulation, get_active_simulation
+from app.services.simulation_service import ensure_active_simulation, generation_limits, get_active_simulation
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("fin06")
@@ -29,6 +29,12 @@ async def lifespan(_: FastAPI):
     settings = get_settings()
     if settings.pseudonym_secret == "dev-only-change-me":
         logger.warning("FIN06_PSEUDONYM_SECRET is the development default; set it in .env")
+    if settings.demo_mode:
+        logger.info(
+            "Demo mode: datasets up to %d accounts and %d transactions",
+            settings.demo_max_accounts,
+            settings.demo_max_transactions,
+        )
     init_db()
     with SessionLocal() as db:
         recovered = recover_stale_batches(db)
@@ -57,6 +63,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
+    allow_origin_regex=get_settings().cors_origin_regex,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -80,6 +87,8 @@ def health(db: Session = Depends(get_db)):
         simulation_mode=True,
         database=database,
         active_simulation_id=simulation.simulation_id if simulation else None,
+        demo_mode=get_settings().demo_mode,
+        generation_limits=generation_limits(get_settings()),
     )
 
 

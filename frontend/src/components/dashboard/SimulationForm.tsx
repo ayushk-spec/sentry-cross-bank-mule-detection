@@ -1,5 +1,6 @@
 import { ArrowRight, LoaderCircle, RotateCcw } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { useHealth } from '../../hooks/useDashboard';
 import { DEFAULT_CONFIG, SIMULATION_FIELDS, configProblem } from '../../services/simulationConfig';
 import type { Pattern, SimulationConfig } from '../../types/fin06';
 import { PATTERNS } from '../../utils/format';
@@ -18,6 +19,11 @@ export function SimulationForm({ onSubmit, pending, error, disabled, header, can
 }) {
   const [values, setValues] = useState(defaults);
   const [patterns, setPatterns] = useState<Pattern[]>(DEFAULT_CONFIG.enabled_patterns);
+  const health = useHealth();
+  // The backend reports its allowed ranges; the public demo lowers the account and transaction maxima.
+  const limits = health.data?.generation_limits;
+  const fields = SIMULATION_FIELDS.map((field) => ({ ...field, max: Math.min(field.max, limits?.[field.key]?.max ?? field.max) }));
+  const maxOf = (key: string) => fields.find((field) => field.key === key)?.max.toLocaleString('en-IN');
 
   const numbers = Object.fromEntries(SIMULATION_FIELDS.map(({ key }) => [key, Number(values[key])]));
   const config: SimulationConfig = { ...DEFAULT_CONFIG, ...numbers, enabled_patterns: patterns };
@@ -33,7 +39,7 @@ export function SimulationForm({ onSubmit, pending, error, disabled, header, can
     {header}
     <div className="dialog-content">
       <fieldset disabled={pending} className="generation-fields">
-        {SIMULATION_FIELDS.map(({ key, label, min, max, step = 1, unit }) => <label key={key}>
+        {fields.map(({ key, label, min, max, step = 1, unit }) => <label key={key}>
           <span>{label}{key !== 'seed' && <small className="field-range">{min.toLocaleString('en-IN')}–{max.toLocaleString('en-IN')}</small>}</span><span className="number-field"><input type="number" name={key} required min={min} max={max} step={step} value={values[key]}
             onChange={(event) => setValues({ ...values, [key]: event.target.value })} />{unit && <span>{unit}</span>}</span>
         </label>)}
@@ -43,6 +49,7 @@ export function SimulationForm({ onSubmit, pending, error, disabled, header, can
           onChange={(event) => setPatterns(event.target.checked ? [...patterns, code] : patterns.filter((item) => item !== code))} />
           <span>{PATTERNS[code]} <small>({code})</small></span></label>)}
       </fieldset>
+      {health.data?.demo_mode && <p className="demo-note">Public demo: up to {maxOf('account_count')} accounts and {maxOf('transaction_count')} transactions. Run SENTRY locally for larger datasets.</p>}
       {problem && <div className="form-error" role="status">{problem}</div>}
       {error && <div className="form-error" role="alert">{error}</div>}
     </div>

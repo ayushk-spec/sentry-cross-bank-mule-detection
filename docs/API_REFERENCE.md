@@ -77,8 +77,15 @@ Example responses below are real responses from the default dataset, shortened w
 
 ```json
 {"status": "ok", "app": "SENTRY Cross-Bank Mule Network Detection (SIMULATION)", "version": "0.1.0",
- "simulation_mode": true, "database": "ok", "active_simulation_id": "05d67451f3ff42a79e33b34c9d9d74e9"}
+ "simulation_mode": true, "database": "ok", "active_simulation_id": "05d67451f3ff42a79e33b34c9d9d74e9",
+ "demo_mode": false,
+ "generation_limits": {"seed": {"min": 0, "max": 4294967295}, "bank_count": {"min": 2, "max": 20},
+   "account_count": {"min": 20, "max": 50000}, "transaction_count": {"min": 100, "max": 500000},
+   "mule_percentage": {"min": 0, "max": 50}, "simulation_days": {"min": 30, "max": 730}}}
 ```
+
+`generation_limits` are the ranges `POST /api/simulation/generate` accepts. With `demo_mode: true` (the public
+demo), `account_count` is limited to 5,000 and `transaction_count` to 60,000.
 
 `POST /api/simulation/generate` (every field optional; defaults shown)
 
@@ -89,7 +96,9 @@ curl -X POST http://127.0.0.1:8000/api/simulation/generate -H "Content-Type: app
 
 Allowed ranges: `bank_count` 2-20, `account_count` 20-50,000, `transaction_count` 100-500,000,
 `mule_percentage` 0-50, `simulation_days` 30-730. Impossible combinations (for example too few mules for the
-selected patterns) return `422 invalid_configuration` with the reason.
+selected patterns) return `422 invalid_configuration` with the reason. Only one dataset is generated at a time
+(`409 generation_in_progress`). In demo mode, larger datasets return `422 demo_limit_exceeded`, and a second
+generation within 30 seconds returns `429 generation_cooldown` with `details.retry_after_seconds`.
 
 `GET /api/simulation/current`
 

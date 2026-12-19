@@ -587,6 +587,8 @@ Backend (`backend/.env`, all optional, prefix `FIN06_`):
 | `FIN06_DETECTION_THRESHOLD` | `70` | Default flagging threshold |
 | `FIN06_DETECTION_AUTO_RUN` | `true` | Run detection after each new simulation |
 | `FIN06_CORS_ORIGINS` | ports 5173 and 3000 on localhost | Allowed frontend origins (JSON list) |
+| `FIN06_CORS_ORIGIN_REGEX` | none | Extra allowed origins as a regular expression (for example Vercel previews) |
+| `FIN06_DEMO_MODE` | `false` | Public demo: datasets up to 5,000 accounts and 60,000 transactions, 30 s between generations |
 | `FIN06_REVIEW_ANALYST_ID` / `_NAME` / `_ROLE` | `ANALYST-001` / Analyst 01 / Fraud Investigator | Simulated analyst identity (not a login) |
 
 Frontend (`frontend/.env.local`):

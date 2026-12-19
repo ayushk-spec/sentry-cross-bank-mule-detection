@@ -339,7 +339,8 @@ export const api = {
   detectionNetwork: (scope: DetectionScope, accountId: string, hops: NetworkDepth, signal: AbortSignal) => detectionResult<DetectionNetwork>(`${detectionAccountPath(accountId)}/network`, scope,
     { threshold: scope.threshold, hops, max_nodes: hops === 1 ? 42 : 76, max_edges: hops === 1 ? 75 : 132 }, signal),
 
-  health: (signal: AbortSignal) => request<{ status: string; database: string; active_simulation_id: string | null }>('/api/health', { signal }),
+  health: (signal: AbortSignal) => request<{ status: string; database: string; active_simulation_id: string | null;
+    demo_mode?: boolean; generation_limits?: Record<string, { min: number; max: number }> }>('/api/health', { signal }),
 
   async current(signal: AbortSignal) {
     return simulation(await request<SimulationPayload>('/api/simulation/current', { signal }));
