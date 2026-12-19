@@ -16,6 +16,7 @@ HACKDAY 2.0 · FinTech for Social Good · Problem statement **FIN06**: Cross-Ban
 ![NetworkX](https://img.shields.io/badge/NetworkX-3.2-070707?labelColor=070707)
 ![scikit--learn](https://img.shields.io/badge/scikit--learn-1.10-070707?logo=scikitlearn&logoColor=EFF9F0&labelColor=070707)
 ![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy%202.1-070707?logo=sqlite&logoColor=EFF9F0&labelColor=070707)
+[![CI](https://github.com/ayushk-spec/sentry-cross-bank-mule-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushk-spec/sentry-cross-bank-mule-detection/actions/workflows/ci.yml)
 ![Synthetic data only](https://img.shields.io/badge/data-synthetic%20only-EFF9F0?labelColor=070707)
 
 </div>
